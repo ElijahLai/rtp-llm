@@ -582,6 +582,12 @@ class DeepSeekV2(BaseModel):
             device_resource_config=self.device_resource_config,
         )
 
+        # Train-free MoE expert pruning (GLM-5.x). No-op unless enabled via
+        # <ckpt_path>/config.json:"glm_prune_keep_k" or env GLM_PRUNE_KEEP_K.
+        from rtp_llm.models_py.model_desc.glm_prune import maybe_install_glm_prune
+
+        maybe_install_glm_prune(self.py_model, ckpt_path=model_config.ckpt_path)
+
     @staticmethod
     def _from_hf(config: ModelConfig, ckpt_path: str):
         config_path = os.path.join(ckpt_path, "config.json")
