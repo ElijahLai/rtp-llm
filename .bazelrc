@@ -176,6 +176,12 @@ build:cuda13 --copt=-Wno-missing-field-initializers
 build:cuda13 --copt=-Wno-error=missing-field-initializers
 build:cuda13 --host_copt=-Wno-missing-field-initializers
 build:cuda13_arm --host_copt=-Wno-error=missing-field-initializers
+# torch 2.11 c10/cuda/CUDAEvent.h uses std::hardware_destructive_interference_size,
+# which gcc-toolset-12 flags under -Winterference-size (value can vary between
+# compiler versions).  With -Werror this fails CudaFlashInfer.cc; suppress it.
+build:cuda13 --cxxopt=-Wno-interference-size
+build:cuda13 --cxxopt=-Wno-error=interference-size
+build:cuda13 --host_cxxopt=-Wno-interference-size
 # Triton 3.6.0 (shipped with cuda13 lock) supports CUDA 13.x ptxas natively;
 # the ptxas wrapper that triton 3.4 needed is no longer required.  The wrapper
 # is still baked into the prod image — keep it there harmlessly, just don't
